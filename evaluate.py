@@ -43,6 +43,16 @@ def band(t):
     return "심야·막차(23-)"
 
 
+import sys as _sys
+def _slim(rows):
+    """메모리 절약: 같은 문자열을 한 번만 보관(결과는 동일)."""
+    out = []
+    for r in rows:
+        out.append({_sys.intern(k): (_sys.intern(v) if isinstance(v, str) else v) for k, v in r.items()}
+                   if isinstance(r, dict) else r)
+    return out
+
+
 class Data:
     def __init__(self, cfg, log_dir):
         self.cfg = cfg
@@ -54,11 +64,11 @@ class Data:
                 continue
             k = rec.get("kind")
             if k == "subway_arrival":
-                self.sub[rec["station"]].append((ts, rec["rows"]))
+                self.sub[rec["station"]].append((ts, _slim(rec["rows"])))
             elif k == "bus_arrival":
-                self.bus_arr.append((ts, rec["rows"]))
+                self.bus_arr.append((ts, _slim(rec["rows"])))
             elif k == "bus_pos":
-                self.bus_pos.append((ts, rec["rows"]))
+                self.bus_pos.append((ts, _slim(rec["rows"])))
         for v in self.sub.values():
             v.sort(key=lambda x: x[0])
         self.bus_arr.sort(key=lambda x: x[0])
