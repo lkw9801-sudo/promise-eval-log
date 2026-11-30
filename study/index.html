@@ -18,6 +18,12 @@ body{font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-
 h1{font-size:23px;line-height:1.35;margin:6px 0 10px}
 h2{font-size:19px;margin:0 0 8px}
 p{margin:0 0 12px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.cmp .opt{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer;display:flex;flex-direction:column}
+.cmp .opt.on{border-color:#2f6bff;box-shadow:0 0 0 2px #2f6bff33}
+.cmp .opt b{display:block;padding:8px 10px 0;font-size:14px}
+.cmp .opt img{display:block;width:100%;height:auto;margin-top:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cmp .opt span{display:block;padding:8px 10px 10px;font-size:12.5px;line-height:1.45;color:#444}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
 .muted{color:var(--ink2);font-size:14px}
 .small{font-size:13px;color:var(--ink3)}
@@ -304,12 +310,18 @@ function rRate(s) {
 function rFinal() {
   const f = S.data.final;
   const order = GROUPS[S.group];
+  const DESC = {
+    A: ['a.png', '‘오늘 ○○ 출발’을 눌러 출발 시각을 직접 바꿔 가며, 그때마다 도착 시각을 확인하는 화면'],
+    B: ['b.png', '도착해야 하는 시각을 정하면, 나가야 하는 ‘권장 출발 시각’과 그 근거를 보여 주는 화면']
+  };
+  const cmp = order.map(([m], i) => `<div class="opt ${f.pick === i + 1 ? 'on' : ''}" data-n="${i + 1}"><b>화면 ${i + 1}</b><img src="img/${DESC[m][0]}?v=${CFG.BUILD}" alt="화면 ${i + 1} 대표 장면"><span>${DESC[m][1]}</span></div>`).join('');
   $app.innerHTML = page(`
     <h2>마지막으로 비교해 주세요</h2>
     <div class="card">
       <p style="font-weight:600">실제 약속 시각에 맞춰 출발해야 한다면, 두 화면 중 어느 화면을 쓰고 싶으세요?</p>
+      <div class="cmp" id="cmp">${cmp}</div>
       <div class="chips" id="pick">${[1, 2].map(n => `<button class="chip ${f.pick === n ? 'on' : ''}" data-n="${n}">화면 ${n}</button>`).join('')}</div>
-      <p class="small" style="margin:8px 0 0">화면 1·2는 위에서 쓴 순서예요.</p>
+      <p class="small" style="margin:8px 0 0">화면 1·2는 앞에서 쓴 순서예요.</p>
     </div>
     <div class="card">
       <p style="font-weight:600">그 화면을 고른 이유와, 더 좋아졌으면 하는 점을 적어 주세요.</p>
@@ -327,7 +339,7 @@ function rFinal() {
     <p class="err" id="er" hidden>선택한 화면은 꼭 답해 주세요.</p>
     <button class="btn" id="fin">제출하기</button>`);
   const rd = () => { f.why = document.getElementById('why').value.trim(); const t = document.getElementById('tol').value; f.tol = t === '' ? null : +t; f.tolx = document.getElementById('tolx').checked; save(); };
-  document.querySelectorAll('#pick .chip').forEach(b => b.onclick = () => { rd(); f.pick = +b.dataset.n; save(); rFinal(); });
+  document.querySelectorAll('#pick .chip, #cmp .opt').forEach(b => b.onclick = () => { rd(); f.pick = +b.dataset.n; save(); rFinal(); });
   document.querySelectorAll('#prob .chip').forEach(b => b.onclick = () => { rd(); f.prob = b.dataset.v; save(); rFinal(); });
   document.getElementById('fin').onclick = async () => {
     rd();
