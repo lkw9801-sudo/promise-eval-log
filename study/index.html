@@ -68,7 +68,8 @@ const CFG = {
   FORM_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSdzoMCCINA023nSr-skIA0CjMxHGed63h2eNOq5r4qwq2lLOg/formResponse',
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
-  VERSION: 'runner-1'
+  VERSION: 'runner-1',
+  BUILD: '20261130d'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -241,7 +242,7 @@ function rTask(s) {
   <div class="task">
     <div class="top"><span class="t">화면 ${n}/2 · 토 ${SCN[s.scn].time} 광화문 약속 · 홍대입구역 출발</span><button id="rv">상황 다시 보기</button></div>
     ${again ? `<div style="background:#eaf1ff;color:#1f4fb8;font-size:13px;padding:7px 12px">같은 상황에서 앱 화면이 <b>조금 바뀌었어요</b>. 이 화면을 써 보고 다시 한 번 정해 주세요.</div>` : ''}
-    <div class="frame"><iframe id="fr" title="앱 화면" src="${CFG.PROTO}?study=1&mode=${s.mode}&n=${n}&p=${S.pid}"></iframe></div>
+    <div class="frame"><iframe id="fr" title="앱 화면" src="${CFG.PROTO}?study=1&mode=${s.mode}&n=${n}&p=${S.pid}&v=${CFG.BUILD}"></iframe></div>
     <div class="ans">
       <div class="row"><label>정한 출발 시각</label>
         <select id="hh"><option value="">시</option>${hours.map(h => `<option value="${h}">${h}시</option>`).join('')}</select>
