@@ -521,10 +521,11 @@ details ul{margin:0;padding-left:18px}
 @media (prefers-reduced-motion:reduce){.bn{animation:none}.tapfx{animation:none}.meter i{transition:none}}
 </style>
 
-<script>var STUDY=(function(){var p=new URLSearchParams(location.search);return p.get('study')?{mode:(p.get('mode')||'C').toUpperCase()}:null})();if(STUDY){document.documentElement.classList.add('study');if(STUDY.mode==='B')document.documentElement.classList.add('hintB');}</script>
+<script>var STUDY=(function(){var p=new URLSearchParams(location.search);return p.get('study')?{mode:(p.get('mode')||'C').toUpperCase()}:null})();if(STUDY){document.documentElement.classList.add('study');if(STUDY.mode==='B')document.documentElement.classList.add('hintB');if(STUDY.mode==='A')document.documentElement.classList.add('hintA');}</script>
 <style>
 html.study body{padding:0!important;margin:0!important;background:var(--app)!important}
 html.study.hintB .toggle2 button[data-act="mode-arrive"]:not(.on){animation:shp 1.4s ease-in-out infinite}
+html.study.hintA .nv-time .t{animation:shp 1.4s ease-in-out infinite;border-radius:8px}
 @keyframes shp{0%,100%{box-shadow:0 0 0 0 rgba(30,100,255,.45)}50%{box-shadow:0 0 0 6px rgba(30,100,255,0)}}
 .sh{margin:8px 12px 0;padding:9px 12px;border-radius:10px;background:#eaf1ff;color:#1f4fb8;font-size:13px;line-height:1.45}
 .sh.ok{background:#eef7f0;color:#1d6b3a}
