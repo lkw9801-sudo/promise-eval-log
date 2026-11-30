@@ -674,7 +674,8 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 /*ENGINE*/
 // ---------- 시간 ----------
 const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
-const fmt = m => { const r = Math.floor(m + 1e-6); const h = Math.floor(r / 60), mm = r % 60; return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); };
+const fmt24 = m => { const r = Math.floor(m + 1e-6); const h = Math.floor(r / 60), mm = r % 60; return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); };
+const fmt = m => (STUDY ? apm(m) : fmt24(m));   // 연구용: 24시간제 대신 ‘오후 2:00’ 표기
 const list = s => s.trim().split(/\s+/).map(hm);
 
 // ---------- 원자료: 토요일 시간표 ----------

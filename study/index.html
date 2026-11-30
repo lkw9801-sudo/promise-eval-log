@@ -69,7 +69,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261130d'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261130e'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -77,8 +77,8 @@ const TEST = qs.get('test') === '1';          // 시험용: ID 앞에 T, 전송 
 
 // ===== 시나리오·화면·문항 =====
 const SCN = {
-  S1: { time: '14:00', label: '오후 2시(14:00)', min: 14 * 60 },
-  S2: { time: '14:30', label: '오후 2시 30분(14:30)', min: 14 * 60 + 30 }
+  S1: { time: '오후 2시', label: '오후 2시', min: 14 * 60 },
+  S2: { time: '오후 2시 30분', label: '오후 2시 30분', min: 14 * 60 + 30 }
 };
 // 화면 A=기존 방식, B=개선안(도착 시각 지정·권장 출발). 순서와 상황을 서로 바꿔 균형을 맞춘 2개 그룹
 const GROUPS = {
@@ -237,7 +237,7 @@ let taskT0 = 0;
 function rTask(s) {
   const n = s.n;
   const again = s.again;
-  const hours = [12, 13, 14, 15], sel = S.data.screens['s' + n] && S.data.screens['s' + n]._draft || {};
+  const hours = [12, 13, 14, 15], hl = h => (h === 12 ? '낮 12시' : '오후 ' + (h - 12) + '시'), sel = S.data.screens['s' + n] && S.data.screens['s' + n]._draft || {};
   $app.innerHTML = `
   <div class="task">
     <div class="top"><span class="t">화면 ${n}/2 · 토 ${SCN[s.scn].time} 광화문 약속 · 홍대입구역 출발</span><button id="rv">상황 다시 보기</button></div>
@@ -245,7 +245,7 @@ function rTask(s) {
     <div class="frame"><iframe id="fr" title="앱 화면" src="${CFG.PROTO}?study=1&mode=${s.mode}&n=${n}&p=${S.pid}&v=${CFG.BUILD}"></iframe></div>
     <div class="ans">
       <div class="row"><label>정한 출발 시각</label>
-        <select id="hh"><option value="">시</option>${hours.map(h => `<option value="${h}">${h}시</option>`).join('')}</select>
+        <select id="hh"><option value="">시</option>${hours.map(h => `<option value="${h}">${hl(h)}</option>`).join('')}</select>
         <select id="mm"><option value="">분</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, '0')}분</option>`).join('')}</select>
       </div>
       <button class="btn" id="ok" disabled>이 시각으로 정했어요</button>
