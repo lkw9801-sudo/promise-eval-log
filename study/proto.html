@@ -734,7 +734,7 @@ const KINDS = {
   first: { label: '처음 가는 곳', min: 15 },
   exam: { label: '면접·시험', min: 30 },
 };
-if (STUDY) { for (const k of Object.keys(KINDS)) delete KINDS[k]; KINDS.std = { label: '여유 있게', min: 10 }; }   // 연구용: 항상 10분 일찍 도착
+if (STUDY) { for (const k of Object.keys(KINDS)) delete KINDS[k]; KINDS.m5 = { label: '', min: 5 }; KINDS.m10 = { label: '', min: 10 }; KINDS.m15 = { label: '', min: 15 }; KINDS.m30 = { label: '', min: 30 }; }   // 연구용: 일찍 도착 분 선택
 
 let RUNSRC = null; // 실시간 모드에서는 서울시 API로 만든 운행 기록으로 바뀐다
 const curRuns = () => RUNSRC || RUNS;
@@ -992,7 +992,7 @@ const LV = { avail: null, on: false, payload: null, built: null, ver: 0, err: ''
 const S = {
   cond: 'C', now: START, speed: 1, dataMode: 'sim',
   screen: 'home', sel: 'R1', sheet: null, menu: false, lock: false,
-  q: { type: 'now', time: null, kind: (STUDY ? 'std' : 'friend') },
+  q: { type: 'now', time: null, kind: (STUDY ? 'm10' : 'friend') },
   draft: null,
   inc: NORMAL(), snap: { inc: NORMAL(), time: START },
   alarm: false, lead: 15, watch: true, why: false, evid: true,
@@ -1144,7 +1144,7 @@ function timebarHTML_old() {
   return `<div class="timebar"><div class="toggle2" role="group" aria-label="출발 기준">
       <button class="${arr ? '' : 'on'}" data-act="mode-now">지금 출발</button>
       <button class="${arr ? 'on arr' : ''}" data-act="mode-arrive">도착 시각 지정</button></div>${studyHint(arr)}
-    ${arr ? `<div class="goalline">${ICON.clock}<b class="num">${dayShort()} ${fmt(S.q.time)} 도착</b><span class="k">· ${KINDS[S.q.kind].label}, ${KINDS[S.q.kind].min}분 일찍</span><button class="linkbtn" data-act="open-sheet" data-s="arr">변경</button></div>` : ''}</div>`;
+    ${arr ? `<div class="goalline">${ICON.clock}<b class="num">${dayShort()} ${fmt(S.q.time)} 도착</b><span class="k">· ${kindTxt()}</span><button class="linkbtn" data-act="open-sheet" data-s="arr">변경</button></div>` : ''}</div>`;
 }
 
 function listHTML() {
@@ -1313,6 +1313,7 @@ function overlayHTML() {
   h += `<div id="toastBox"></div>`;
   return h;
 }
+function kindTxt() { const k = KINDS[S.q.kind]; return STUDY ? `${k.min}분 일찍` : `${k.label}, ${k.min}분 일찍`; }
 function stepper() {
   return `<div class="steps"><button data-act="tstep" data-v="-60">-1시간</button><button data-act="tstep" data-v="-10">-10분</button><button data-act="tstep" data-v="-1">-1분</button><button data-act="tstep" data-v="1">+1분</button><button data-act="tstep" data-v="10">+10분</button><button data-act="tstep" data-v="60">+1시간</button></div>`;
 }
@@ -1328,7 +1329,8 @@ function sheetHTML() {
     <button class="ok" data-act="sheet-ok">완료</button></div>`;
   return `<div class="sheet"><div class="handle"></div><h3>언제까지 도착해야 하나요?</h3>
     <div class="tp"><span class="day">${dateLong()} 도착</span><span class="val num">${fmt(d.time)}</span>${stepper()}</div>
-    ${STUDY ? `<p class="hint">약속보다 <b>10분 일찍</b> 도착하도록 계산해요.</p>` : `<p class="hint">어떤 일정인가요? 일정에 맞춰 일찍 도착하도록 계산해요.</p>
+    ${STUDY ? `<p class="hint" style="font-weight:700;color:#222;font-size:14px;margin-top:14px">몇 분 일찍 도착하고 싶나요?</p>
+    <div class="kinds">${Object.entries(KINDS).map(([key, k]) => `<button class="${d.kind === key ? 'on' : ''}" data-act="kind" data-k="${key}"><b>${k.min}분</b></button>`).join('')}</div>` : `<p class="hint">어떤 일정인가요? 일정에 맞춰 일찍 도착하도록 계산해요.</p>
     <div class="kinds">${Object.entries(KINDS).map(([key, k]) => `<button class="${d.kind === key ? 'on' : ''}" data-act="kind" data-k="${key}"><b>${k.label}</b><small>${k.min}분 일찍 도착</small></button>`).join('')}</div>`}
     <button class="ok" data-act="sheet-ok">출발 시각 보기</button></div>`;
 }
@@ -1388,7 +1390,7 @@ function nvTimebar() {
   return `<div class="nv-arr"><div class="toggle2" role="group" aria-label="출발 기준">
       <button class="${arr ? '' : 'on'}" data-act="mode-now">지금 출발</button>
       <button class="${arr ? 'on arr' : ''}" data-act="mode-arrive">도착 시각 지정</button></div>${studyHint(arr)}
-    ${arr ? `<div class="goalline" style="margin-top:8px">${ICON.clock}<b class="num">${dayShort()} ${fmt(S.q.time)} 도착</b><span class="k">· ${KINDS[S.q.kind].label}, ${KINDS[S.q.kind].min}분 일찍</span><button class="linkbtn" data-act="open-sheet" data-s="arr">변경</button></div>` : ''}</div>`;
+    ${arr ? `<div class="goalline" style="margin-top:8px">${ICON.clock}<b class="num">${dayShort()} ${fmt(S.q.time)} 도착</b><span class="k">· ${kindTxt()}</span><button class="linkbtn" data-act="open-sheet" data-s="arr">변경</button></div>` : ''}</div>`;
 }
 function nvBar(sim) {
   const total = Math.max(1, sim.arrive - sim.leave);
@@ -1575,7 +1577,7 @@ function nvDetail() {
     nodes.push(tnNode(icWalk, fmt(s.end), rail(xfer || last ? 'dot' : 'line', ''),
       `<div class="tn-h">${s.leg.to}${L.bus ? '' : '역'} 하차</div>${xfer ? (evid ? xferCard(p, i + 1) : `<div class="tn-s">환승 도보 <b>${nx.leg.min}분</b></div>`) : nx && nx.leg.t === 'walk' ? `<div class="tn-s">${nx.leg.to.replace('경복궁 광화문(정문)', '목적지')}까지 도보 <b>${nx.leg.min}분</b></div>` : ''}`));
   });
-  nodes.push(tnNode(`<span class="tn-pin e">도착</span>`, fmt(sim.arrive), '', `<div class="tn-h">경복궁 광화문(정문)</div>${arrC ? `<div class="tn-s">약속 ${fmt(p.target)} · ${KINDS[S.q.kind].label} ${KINDS[S.q.kind].min}분 일찍</div>` : ''}`));
+  nodes.push(tnNode(`<span class="tn-pin e">도착</span>`, fmt(sim.arrive), '', `<div class="tn-h">경복궁 광화문(정문)</div>${arrC ? `<div class="tn-s">약속 ${fmt(p.target)} · ${kindTxt()}</div>` : ''}`));
   const foot = arrC
     ? `<div class="dt-foot"><div class="ft-l"><b class="num">${fmt(p.recL)} 출발</b><span>${arrTxt(p).txt} 도착</span></div><button class="ft-o ${S.watch ? 'on' : ''}" data-act="watch">${S.watch ? '변동 알림 켬' : '변동 알림'}</button><button class="ft-p ${S.alarm ? 'on' : ''}" data-act="alarm">${S.alarm ? '출발 알림 켬' : '출발 알림'}</button></div>`
     : `<div class="dt-foot"><div class="ft-l"><b class="num">${sim.arrive - sim.leave}분</b><span>${apm(sim.arrive)} 도착</span></div><button class="ft-o" data-act="toast" data-msg="시연에서는 준비하지 않았어요">미리보기</button><button class="ft-p" data-act="toast" data-msg="시연에서는 준비하지 않았어요">안내시작</button></div>`;
@@ -1679,7 +1681,7 @@ function toast(msg) { const b = document.getElementById('toastBox'); if (!b) ret
 function snapNow() { S.snap = { inc: { ...S.inc }, time: S.now }; }
 function resetApp(cond) {
   S.cond = cond; S.screen = 'home'; S.sheet = null; S.menu = false; S.lock = false; S.why = false;
-  S.q = { type: 'now', time: null, kind: (STUDY ? 'std' : 'friend') }; S.alarm = false; S.watch = true; S.fired = {}; S.banners = []; S.notifs = []; S.viewed = new Set(); S.searchedOnce = false; S.sel = 'R1';
+  S.q = { type: 'now', time: null, kind: (STUDY ? 'm10' : 'friend') }; S.alarm = false; S.watch = true; S.fired = {}; S.banners = []; S.notifs = []; S.viewed = new Set(); S.searchedOnce = false; S.sel = 'R1';
   snapNow();
 }
 const ACT = {
