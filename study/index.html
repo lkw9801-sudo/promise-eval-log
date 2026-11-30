@@ -351,6 +351,14 @@ function rDone() {
 
 init();
 render();
+if (DRY) {   // 체험용: 어느 단계에서든 처음으로 / 이전 단계로
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;display:flex;gap:4px;background:#111;color:#fff;border-radius:999px;padding:3px;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+  bar.innerHTML = '<button id="dbk" style="all:unset;cursor:pointer;padding:5px 9px;border-radius:999px;background:#333">← 이전</button><button id="drs" style="all:unset;cursor:pointer;padding:5px 9px;border-radius:999px;background:#1e64ff">처음으로</button>';
+  document.body.appendChild(bar);
+  document.getElementById('dbk').onclick = () => go(-1);
+  document.getElementById('drs').onclick = () => { try { localStorage.removeItem(LS); } catch (e) {} location.reload(); };
+}
 </script>
 </body>
 </html>
