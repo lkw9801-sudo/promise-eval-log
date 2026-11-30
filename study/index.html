@@ -305,19 +305,14 @@ function rFinal() {
       <p style="font-weight:600">그 범위 안에 도착할 확률이 최소 어느 정도여야 이 서비스를 믿고 쓰시겠어요?</p>
       <div class="chips" id="prob">${['70%', '80%', '90%', '95%', '99% 이상', '판단하기 어려워요'].map(v => `<button class="chip ${f.prob === v ? 'on' : ''}" data-v="${v}">${v}</button>`).join('')}</div>
     </div>
-    <div class="card">
-      <p style="font-weight:600">직접 대화로 15분쯤 더 이야기해 주실 수 있나요? (화면 공유, 선택)</p>
-      <div class="chips" id="iv">${[['예', 'yes'], ['아니요', 'no']].map(([t, v]) => `<button class="chip ${f.iv === v ? 'on' : ''}" data-v="${v}">${t}</button>`).join('')}</div>
-    </div>
-    <p class="err" id="er" hidden>선택한 화면과 인터뷰 여부는 꼭 답해 주세요.</p>
+    <p class="err" id="er" hidden>선택한 화면은 꼭 답해 주세요.</p>
     <button class="btn" id="fin">제출하기</button>`);
   const rd = () => { f.why = document.getElementById('why').value.trim(); const t = document.getElementById('tol').value; f.tol = t === '' ? null : +t; f.tolx = document.getElementById('tolx').checked; save(); };
   document.querySelectorAll('#pick .chip').forEach(b => b.onclick = () => { rd(); f.pick = +b.dataset.n; save(); rFinal(); });
   document.querySelectorAll('#prob .chip').forEach(b => b.onclick = () => { rd(); f.prob = b.dataset.v; save(); rFinal(); });
-  document.querySelectorAll('#iv .chip').forEach(b => b.onclick = () => { rd(); f.iv = b.dataset.v; save(); rFinal(); });
   document.getElementById('fin').onclick = async () => {
     rd();
-    if (!f.pick || !f.iv) { document.getElementById('er').hidden = false; return; }
+    if (!f.pick) { document.getElementById('er').hidden = false; return; }
     f.pickMode = order[f.pick - 1][0];
     await send('final', { profile: S.data.profile, final: f });
     go(1);
@@ -331,9 +326,6 @@ function rDone() {
   const bad = st.includes('fail');
   $app.innerHTML = `<div class="bar"><span>완료</span><div class="pg"><i style="width:100%"></i></div></div><div class="wrap">
     <h1>참여해 주셔서 고맙습니다</h1>
-    <div class="card"><p>내 참여 ID</p><span class="pid">${S.pid}</span>
-      ${f.iv === 'yes' ? `<p style="margin-top:12px">인터뷰에 응해 주신다면, 이 <b>ID</b>만 조원에게 알려 주세요. 연락처는 이 페이지에 적지 않아도 돼요.</p>` : ''}
-    </div>
     <p class="muted" id="status">${bad ? '일부 응답이 아직 전송되지 않았어요. 인터넷에 연결된 상태에서 아래 ‘다시 보내기’를 눌러 주세요.' : DRY ? '(시험 모드: 전송하지 않았어요)' : '응답이 저장됐어요. 이 창을 닫아도 돼요.'}</p>
     ${bad ? '<button class="btn" id="rs">다시 보내기</button>' : ''}
     <details style="margin-top:18px"><summary class="small">전송이 안 되면 이 결과 코드를 조원에게 보내 주세요</summary>
