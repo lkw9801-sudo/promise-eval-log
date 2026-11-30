@@ -24,10 +24,6 @@ p{margin:0 0 12px}
 .cmp .opt b{display:block;padding:8px 10px 0;font-size:14px}
 .cmp .opt img{display:block;width:100%;height:auto;margin-top:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .cmp .opt span{display:block;padding:8px 10px 10px;font-size:12.5px;line-height:1.45;color:#444}
-.shot{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 10px;background:#fff}
-.shot img{display:block;width:100%;height:auto}
-.pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#2f6bff;color:#fff;font:700 14px/26px inherit;font-family:inherit;text-align:center;animation:pinp 1.4s ease-in-out infinite}
-@keyframes pinp{0%,100%{box-shadow:0 0 0 0 rgba(47,107,255,.5)}50%{box-shadow:0 0 0 9px rgba(47,107,255,0)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
 .muted{color:var(--ink2);font-size:14px}
 .small{font-size:13px;color:var(--ink3)}
@@ -79,7 +75,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261130m'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261130n'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -217,24 +213,18 @@ function rProfile() {
   document.getElementById('next').onclick = () => go(1);
 }
 
-function shot(img, pins) {
-  return `<div class="shot"><img src="img/${img}?v=${CFG.BUILD}" alt="앱 화면 예시">${pins.map(([n, x, y]) => `<i class="pin" style="left:${x}%;top:${y}%">${n}</i>`).join('')}</div>`;
-}
 function howTo(mode) {
   return mode === 'B'
     ? `<div class="card" style="background:#eef4ff;border-color:#c9dbff"><p><b>이 앱의 새 기능 · 도착 시각 지정</b></p>
-      <p class="muted" style="margin:0">깜빡이는 파란 번호가 누를 수 있는 곳이에요.</p>
-      ${shot('hb.png', [[1, 91, 6.5], [2, 80, 27.5], [3, 62, 57]])}
-      <ol class="list"><li><b>‘도착 시각 지정’</b>을 눌러요.</li>
-      <li>열리는 창에서 <b>도착 시각</b>을 <b>+1분·+10분</b> 같은 버튼으로 맞추고, <b>몇 분 일찍 도착하고 싶은지</b> 골라요. 그다음 <b>‘출발 시각 보기’</b>를 눌러요. 도착 시각은 <b>‘변경’</b>으로 다시 바꿀 수 있어요.</li>
-      <li>맨 위 경로의 <b>‘권장 출발’</b> 시각이 나서야 하는 시각이에요. 왜 그 시각인지 <b>근거</b>도 함께 나와요. 경로 카드를 누르면 상세 화면으로 가요.</li></ol>
-      <p class="muted" style="margin:6px 0 0"><b>그 밖에 눌러 볼 수 있어요</b><br>· 상세 화면에서 <b>위아래로 밀기</b>: 정거장·환승 정보 보기<br>· 왼쪽 위 <b>← 버튼</b>: 목록으로 돌아가기</p></div>`
+      <ol class="list"><li>경로 목록 위의 <b>‘도착 시각 지정’</b>을 눌러요.</li>
+      <li>열리는 창에서 <b>도착 시각</b>을 <b>+1분·+10분</b> 같은 버튼으로 맞추고, <b>몇 분 일찍 도착하고 싶은지</b> 골라요. 그다음 <b>‘출발 시각 보기’</b>를 눌러요.</li>
+      <li>맨 위 경로에 나오는 <b>‘권장 출발’</b> 시각이 나서야 하는 시각이에요. 왜 그 시각인지 <b>근거</b>도 함께 나와요. 확인하고 입력해요.</li></ol>
+      <p class="muted" style="margin:6px 0 0"><b>이렇게 눌러 볼 수 있어요</b><br>· 경로 카드나 <b>‘약속 탑승권 보기’</b>: 눌러서 상세 화면으로<br>· 상세 화면에서 <b>위아래로 밀기</b>: 정거장·환승 정보 보기<br>· 왼쪽 위 <b>← 버튼</b>: 목록으로 돌아가기</p></div>`
     : `<div class="card" style="background:#f6f7f9"><p><b>이 앱은 평소 쓰던 지도 앱과 같아요</b></p>
-      <p class="muted" style="margin:0">깜빡이는 파란 번호가 누를 수 있는 곳이에요.</p>
-      ${shot('ha.png', [[1, 46, 4.5], [2, 90, 92]])}
-      <ol class="list"><li>목록 위의 <b>‘오늘 ○○:○○ 출발’</b>을 누르면 출발 시각을 바꿀 수 있어요. <b>+1분·+10분</b> 같은 버튼으로 바꿔 가며 몇 시에 도착하는지 확인해요.</li>
-      <li>경로 카드나 <b>‘경로 자세히 보기’</b>를 누르면 상세 화면으로 가요. 약속에 맞는 출발 시각을 직접 정해 입력해요.</li></ol>
-      <p class="muted" style="margin:6px 0 0"><b>그 밖에 눌러 볼 수 있어요</b><br>· 상세 화면에서 <b>위아래로 밀기</b>: 정거장·환승 정보 보기<br>· 왼쪽 위 <b>← 버튼</b>: 목록으로 돌아가기</p></div>`;
+      <ol class="list"><li>경로 목록에서 가는 방법을 살펴봐요.</li>
+      <li>목록 위의 <b>‘오늘 ○○:○○ 출발’</b>을 누르면 출발 시각을 바꿀 수 있어요. <b>+1분·+10분</b> 같은 버튼으로 바꿔 가며 몇 시에 도착하는지 확인해요.</li>
+      <li>약속에 맞는 출발 시각을 직접 정해 입력해요.</li></ol>
+      <p class="muted" style="margin:6px 0 0"><b>이렇게 눌러 볼 수 있어요</b><br>· 경로 카드나 <b>‘경로 자세히 보기’</b>: 눌러서 상세 화면으로<br>· 상세 화면에서 <b>위아래로 밀기</b>: 정거장·환승 정보 보기<br>· 왼쪽 위 <b>← 버튼</b>: 목록으로 돌아가기</p></div>`;
 }
 function rBrief(s) {
   $app.innerHTML = page(`

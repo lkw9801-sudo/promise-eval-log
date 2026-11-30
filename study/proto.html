@@ -526,6 +526,15 @@ details ul{margin:0;padding-left:18px}
 html.study body{padding:0!important;margin:0!important;background:var(--app)!important}
 html.study.hintB .toggle2 button[data-act="mode-arrive"]:not(.on){animation:shp 1.4s ease-in-out infinite}
 html.study.hintA .nv-time .t{animation:shp 1.4s ease-in-out infinite;border-radius:8px}
+/* 연구용 안내: 앱을 쓰면서 바로 볼 수 있는 말풍선(깜빡임) */
+html.study .nv-time .t,html.study .toggle2 button[data-act="mode-arrive"]:not(.on),html.study .goalline .linkbtn,html.study .nv-btn[data-act="open"][data-r="R1"],html.study .dmap .back{position:relative;overflow:visible}
+html.study .nv-time .t::after,html.study .toggle2 button[data-act="mode-arrive"]:not(.on)::after,html.study .goalline .linkbtn::after,html.study .nv-btn[data-act="open"][data-r="R1"]::after,html.study .dmap .back::after{position:absolute;z-index:30;background:#1e64ff;color:#fff;font:700 11px/1 var(--f-app,sans-serif);padding:5px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;animation:cue 1.4s ease-in-out infinite;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+@keyframes cue{0%,100%{opacity:1}50%{opacity:.45}}
+html.study .nv-time .t::after{content:"눌러서 출발 시각 바꾸기";left:6px;top:calc(100% + 4px)}
+html.study .toggle2 button[data-act="mode-arrive"]:not(.on)::after{content:"눌러서 도착 시각 정하기";right:4px;top:-10px}
+html.study .goalline .linkbtn::after{content:"여기서 다시 바꿔요";right:0;top:calc(100% + 4px)}
+html.study .nv-btn[data-act="open"][data-r="R1"]::after{content:"눌러서 상세 화면 보기";right:8px;top:-9px}
+html.study .dmap .back::after{content:"목록으로";left:0;top:calc(100% + 4px)}
 @keyframes shp{0%,100%{box-shadow:0 0 0 0 rgba(30,100,255,.45)}50%{box-shadow:0 0 0 6px rgba(30,100,255,0)}}
 .sh{margin:8px 12px 0;padding:9px 12px;border-radius:10px;background:#eaf1ff;color:#1f4fb8;font-size:13px;line-height:1.45}
 .sh.ok{background:#eef7f0;color:#1d6b3a}
