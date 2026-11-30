@@ -69,7 +69,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261130j'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261130k'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -86,12 +86,15 @@ const GROUPS = {
   2: [['B', 'S1'], ['A', 'S2']]
 };
 const ITEMS = [
-  ['q_find', '출발 시각을 찾기 쉬웠다.'],
+  ['q_easy', '이 화면으로 출발 시각을 정하는 일은 전반적으로 쉬웠다.'],
   ['q_calc', '출발 시각을 정하려면 시간을 직접 계산해야 했다.'],
+  ['q_complex', '화면에 정보가 너무 많아 복잡하게 느껴졌다.'],
+  ['q_why', '이 화면을 보고, 왜 그 시각에 출발해야 하는지 이해할 수 있었다.'],
   ['q_conf', '이 화면을 바탕으로 언제 출발할지 결정할 수 있다는 확신이 든다.'],
-  ['q_recheck', '출발하기 전에 같은 조건의 경로를 다시 검색해 보고 싶다.'],
+  ['q_late', '내가 정한 출발 시각에 나가면 약속에 늦지 않을 것 같다.'],
   ['q_calm', '이 화면을 보니 마음이 놓인다.'],
-  ['q_trust', '이 화면은 믿음직한 인상을 준다.']
+  ['q_recheck', '출발하기 전에 같은 조건의 경로를 다시 검색해 보고 싶다.'],
+  ['q_use', '실제 약속이 있다면 이 화면을 쓰고 싶다.']
 ];
 const APPS = ['네이버지도', '카카오맵', '구글 지도', '티맵', '기타'];
 
@@ -174,7 +177,7 @@ function render() {
 function rIntro() {
   $app.innerHTML = page(`
     <h1>길찾기 화면 평가</h1>
-    <p class="muted">홍익대학교 UX디자인 6조 · 약 8분</p>
+    <p class="muted">홍익대학교 UX디자인 6조 · 약 10분</p>
     <div class="card">
       <p>약속 시각에 맞춰 <b>몇 시에 출발해야 할지</b> 정하는 일을, 지도 앱 화면 <b>두 가지</b>로 직접 해 보고 느낌을 답하는 평가예요.</p>
       <ul class="list">
@@ -278,6 +281,8 @@ function rRate(s) {
     ${ITEMS.map(([k, t]) => `<div class="q" id="q_${k}"><p class="tx">${t}</p>
       <div class="scale" data-k="${k}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${rec.r[k] === v ? 'on' : ''}">${v}</button>`).join('')}</div>
       <div class="ends"><span>전혀 그렇지 않다</span><span>매우 그렇다</span></div></div>`).join('')}
+    <div class="q"><p class="tx">이 화면에서 좋았거나 불편했던 점이 있다면 적어 주세요. (선택)</p>
+      <textarea id="cm" placeholder="자유롭게 적어 주세요">${rec.comment || ''}</textarea></div>
     <p class="err" id="er" hidden>답하지 않은 문항이 있어요.</p>
     <button class="btn" id="next">${s.n < 2 ? '다음 화면으로' : '마지막 질문으로'}</button>`);
   document.querySelectorAll('.scale').forEach(sc => sc.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -285,7 +290,9 @@ function rRate(s) {
     sc.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     document.getElementById('q_' + sc.dataset.k).classList.remove('miss');
   }));
+  document.getElementById('cm').oninput = e => { rec.comment = e.target.value; save(); };
   document.getElementById('next').onclick = async () => {
+    rec.comment = document.getElementById('cm').value.trim();
     const miss = ITEMS.filter(([k]) => !rec.r[k]);
     ITEMS.forEach(([k]) => document.getElementById('q_' + k).classList.toggle('miss', !rec.r[k]));
     document.getElementById('er').hidden = !miss.length;
