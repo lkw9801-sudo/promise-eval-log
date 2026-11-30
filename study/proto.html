@@ -1690,7 +1690,7 @@ function resetApp(cond) {
 const ACT = {
   'go-home': () => go('home'),
   'go-list': () => { if (S.screen === 'home') { snapNow(); if (S.m.run) mlog('검색 실행'); } go('list'); },
-  'open': d => { if (S.viewed.has(d.r)) recheck(`${ROUTES[d.r].title} 다시 열기`); S.viewed.add(d.r); S.sel = d.r; S.why = !!(STUDY && STUDY.mode === 'C'); go('detail'); },
+  'open': d => { if (S.viewed.has(d.r)) recheck(`${ROUTES[d.r].title} 다시 열기`); S.viewed.add(d.r); S.sel = d.r; S.why = !!(STUDY && STUDY.mode !== 'A'); go('detail'); },
   'refresh': () => { snapNow(); recheck('새로고침'); render(); toast(`${fmt(S.now)} 기준으로 다시 찾았어요`); },
   'toast': d => toast(d.msg),
   'menu': () => { S.menu = true; render(); },
@@ -1723,7 +1723,7 @@ const ACT = {
   'alarm': () => { S.alarm = !S.alarm; S.fired.lead = false; if (S.m.run) mlog(`출발 알림 ${S.alarm ? '켬' : '끔'}`); render(); if (S.alarm) toast(`출발 ${S.lead}분 전에 알려 드릴게요`); },
   'watch': () => { S.watch = !S.watch; render(); },
   'evid': d => { S.evid = d.v === '1'; S.why = false; mlog(`근거 ${S.evid ? '켬' : '끔'}`); render(); toast(S.evid ? '근거 보기를 켰어요 (조건 C)' : '근거를 숨겼어요 (조건 C · 근거 끔)'); },
-  'switch': d => { S.sel = d.r; S.why = !!(STUDY && STUDY.mode === 'C'); S.screen = 'detail'; render(); },
+  'switch': d => { S.sel = d.r; S.why = !!(STUDY && STUDY.mode !== 'A'); S.screen = 'detail'; render(); },
   'bn': d => { const n = S.notifs.find(x => x.id === +d.id); S.banners = S.banners.filter(b => b.id !== +d.id); if (n && n.action && n.action.type === 'switch') S.sel = n.action.r; if (isArriveC()) { S.lock = false; S.screen = 'detail'; } render(); },
   'unlock': () => { S.lock = false; render(); },
   // 콘솔
@@ -1996,7 +1996,7 @@ async function runDemo() {
 function studyHint(arr) {
   if (!(STUDY && STUDY.mode === 'B')) return '';
   return arr
-    ? `<div class="sh ok">맨 위 경로의 <b>권장 출발</b> 시각이 나서야 하는 시각이에요. 경로를 눌러 자세히 볼 수도 있어요.</div>`
+    ? `<div class="sh ok">맨 위 경로의 <b>권장 출발</b> 시각이 나서야 하는 시각이에요. 왜 그 시각인지 <b>근거</b>도 함께 보여 줘요.</div>`
     : `<div class="sh"><span class="nw">NEW</span> 약속 시각을 정하면 <b>몇 시에 나서야 하는지</b> 알려 줘요. <b>‘도착 시각 지정’</b>을 눌러 보세요.</div>`;
 }
 // ---------- 시작 ----------
@@ -2004,7 +2004,7 @@ renderTT();
 if (STUDY) {
   S.speed = 0;
   resetApp(STUDY.mode === 'A' ? 'A' : 'C');
-  S.evid = STUDY.mode === 'C';
+  S.evid = STUDY.mode !== 'A';   // 개선안(B)은 근거를 처음부터 펼쳐서 보여 줌
   S.m = { run: true, t0: performance.now(), t1: 0, taps: 0, screens: 0, rechecks: 0, log: [] };
   mlog('과업 시작 · 화면 ' + STUDY.mode);
   render();
