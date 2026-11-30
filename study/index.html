@@ -156,7 +156,7 @@ function bar() {
 }
 function page(inner) { return bar() + `<div class="wrap">${inner}</div>`; }
 function scnText(scn) {
-  return `<div class="scn"><b>상황</b><br>토요일 <b>${SCN[scn].label}</b>에 <b>경복궁 광화문(정문)</b>에서 약속이 있어요. 지금은 낮 12시 50분이고 <b>홍대입구역</b>에 있어요. 처음 가 보는 곳이라 <b>약속보다 15분 일찍</b> 도착하고 싶어요.</div>`;
+  return `<div class="scn"><b>상황</b><br>토요일 <b>${SCN[scn].label}</b>에 <b>경복궁 광화문(정문)</b>에서 약속이 있어요. 지금은 낮 12시 50분이고 <b>홍대입구역</b>에 있어요. <b>약속보다 10분 일찍</b> 도착하고 싶어요.</div>`;
 }
 
 function render() {
@@ -206,12 +206,14 @@ function howTo(mode) {
   return mode === 'B'
     ? `<div class="card" style="background:#eef4ff;border-color:#c9dbff"><p><b>이 앱의 새 기능 · 도착 시각 지정</b></p>
       <ol class="list"><li>경로 목록 위의 <b>‘도착 시각 지정’</b>을 눌러요.</li>
-      <li>약속 시각(위 상황에 나온 시각)과 <b>‘처음 가는 곳’</b>을 골라요.</li>
-      <li>맨 위 경로에 나오는 <b>‘권장 출발’ 시각</b>이 나서야 하는 시각이에요. 그 시각을 확인하고 입력해요.</li></ol></div>`
+      <li>열리는 창에서 <b>약속 시각</b>을 맞춰요. <b>+1분·+10분</b> 같은 버튼을 눌러 바꾸고, <b>‘출발 시각 보기’</b>를 눌러요. 약속보다 10분 일찍 도착하도록 자동으로 계산돼요.</li>
+      <li>맨 위 경로에 나오는 <b>‘권장 출발’</b> 시각이 나서야 하는 시각이에요. 그 시각을 확인하고 입력해요.</li></ol>
+      <p class="muted" style="margin:6px 0 0"><b>이렇게 눌러 볼 수 있어요</b><br>· 경로 카드나 <b>‘약속 탑승권 보기’</b>: 눌러서 상세 화면으로<br>· 상세 화면에서 <b>위아래로 밀기</b>: 정거장·환승 정보 보기<br>· 왼쪽 위 <b>← 버튼</b>: 목록으로 돌아가기</p></div>`
     : `<div class="card" style="background:#f6f7f9"><p><b>이 앱은 평소 쓰던 지도 앱과 같아요</b></p>
       <ol class="list"><li>경로 목록에서 가는 방법을 살펴봐요.</li>
-      <li>출발 시각을 바꿔 가며 몇 시에 도착하는지 확인해요.</li>
-      <li>약속에 맞는 출발 시각을 직접 정해 입력해요.</li></ol></div>`;
+      <li>목록 위의 <b>‘오늘 ○○:○○ 출발’</b>을 누르면 출발 시각을 바꿀 수 있어요. <b>+1분·+10분</b> 같은 버튼으로 바꿔 가며 몇 시에 도착하는지 확인해요.</li>
+      <li>약속에 맞는 출발 시각을 직접 정해 입력해요.</li></ol>
+      <p class="muted" style="margin:6px 0 0"><b>이렇게 눌러 볼 수 있어요</b><br>· 경로 카드나 <b>‘경로 자세히 보기’</b>: 눌러서 상세 화면으로<br>· 상세 화면에서 <b>위아래로 밀기</b>: 정거장·환승 정보 보기<br>· 왼쪽 위 <b>← 버튼</b>: 목록으로 돌아가기</p></div>`;
 }
 function rBrief(s) {
   $app.innerHTML = page(`
