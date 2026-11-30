@@ -1329,10 +1329,10 @@ function sheetHTML() {
     <button class="ok" data-act="sheet-ok">완료</button></div>`;
   return `<div class="sheet"><div class="handle"></div><h3>언제까지 도착해야 하나요?</h3>
     <div class="tp"><span class="day">${dateLong()} 도착</span><span class="val num">${fmt(d.time)}</span>${stepper()}</div>
-    ${STUDY ? `<p class="hint" style="font-weight:700;color:#222;font-size:14px;margin-top:14px">몇 분 일찍 도착하고 싶나요?</p>
+    ${STUDY ? `<p class="hint" style="font-weight:700;color:${S.kindMiss ? '#d93025' : '#222'};font-size:14px;margin-top:14px">몇 분 일찍 도착하고 싶나요?${S.kindMiss ? ' <span style="font-weight:500">— 하나를 골라 주세요</span>' : ''}</p>
     <div class="kinds">${Object.entries(KINDS).map(([key, k]) => `<button class="${d.kind === key ? 'on' : ''}" data-act="kind" data-k="${key}"><b>${k.min}분</b></button>`).join('')}</div>` : `<p class="hint">어떤 일정인가요? 일정에 맞춰 일찍 도착하도록 계산해요.</p>
     <div class="kinds">${Object.entries(KINDS).map(([key, k]) => `<button class="${d.kind === key ? 'on' : ''}" data-act="kind" data-k="${key}"><b>${k.label}</b><small>${k.min}분 일찍 도착</small></button>`).join('')}</div>`}
-    <button class="ok" data-act="sheet-ok">출발 시각 보기</button></div>`;
+    <button class="ok" data-act="sheet-ok"${STUDY && !d.kind ? ' style="opacity:.45"' : ''}>출발 시각 보기</button></div>`;
 }
 function bannerHTML(n) {
   return `<button class="bn" data-act="bn" data-id="${n.id}"><span class="appico">${ICON.bell}</span><span class="bt"><span class="meta"><span>지도</span><span class="num">${fmt(n.time)}</span></span><b>${n.title}</b><span>${n.body}</span>${n.action ? `<em>${n.action.label}</em>` : ''}</span></button>`;
@@ -1695,17 +1695,18 @@ const ACT = {
   'b-time': () => { S.menu = false; S.draft = { type: S.q.type === 'arrive' ? 'arrive' : 'depart', time: S.q.time ?? defaultTarget() }; S.sheet = 'b'; render(); },
   'b-type': d => { S.draft.type = d.v; render(); },
   'mode-now': () => { if (S.q.type !== 'now') { S.q = { ...S.q, type: 'now' }; render(); } },
-  'mode-arrive': () => { S.draft = { time: S.q.time ?? defaultTarget(), kind: S.q.kind }; S.sheet = 'arr'; render(); },
+  'mode-arrive': () => { S.draft = { time: S.q.time ?? defaultTarget(), kind: (STUDY && S.q.type !== 'arrive') ? null : S.q.kind }; S.kindMiss = false; S.sheet = 'arr'; render(); },
   'open-sheet': d => {
     if (d.s === 'dep') S.draft = { time: S.q.type === 'depart' ? S.q.time : Math.ceil(S.now / 5) * 5 };
-    else S.draft = { time: S.q.time ?? defaultTarget(), kind: S.q.kind };
-    S.sheet = d.s; render();
+    else S.draft = { time: S.q.time ?? defaultTarget(), kind: (STUDY && S.q.type !== 'arrive') ? null : S.q.kind };
+    S.kindMiss = false; S.sheet = d.s; render();
   },
   'close-sheet': () => { S.sheet = null; render(); },
   'tstep': d => { const [lo, hi] = timeBounds(); S.draft.time = Math.max(lo, Math.min(hi, S.draft.time + +d.v)); render(); },
-  'kind': d => { S.draft.kind = d.k; render(); },
+  'kind': d => { S.draft.kind = d.k; S.kindMiss = false; render(); },
   'dep-now': () => { S.sheet = null; S.q = { ...S.q, type: 'now', time: null }; snapNow(); recheck('출발 시간 다시 설정'); render(); },
   'sheet-ok': () => {
+    if (STUDY && S.sheet === 'arr' && !S.draft.kind) { S.kindMiss = true; render(); return; }
     const was = S.searchedOnce;
     if (S.sheet === 'dep') S.q = { ...S.q, type: 'depart', time: S.draft.time };
     else if (S.sheet === 'b') S.q = { ...S.q, type: S.draft.type, time: S.draft.time };
