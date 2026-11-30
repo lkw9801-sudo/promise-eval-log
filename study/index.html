@@ -101,7 +101,7 @@ const APPS = ['네이버지도', '카카오맵', '구글 지도', '티맵', '기
 const LS = 'ps_state_v1';
 let S = null;
 try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { S = null; }
-if (qs.get('reset') === '1') { S = null; }
+if (qs.get('reset') === '1' || (DRY && S && S.steps && S.i >= S.steps.length - 1)) { S = null; }   // 체험용(dry)은 끝난 뒤 다시 열면 처음부터
 
 function newPid() {
   const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = TEST ? 'T' : 'P';
@@ -328,9 +328,12 @@ function rDone() {
     <h1>참여해 주셔서 고맙습니다</h1>
     <p class="muted" id="status">${bad ? '일부 응답이 아직 전송되지 않았어요. 인터넷에 연결된 상태에서 아래 ‘다시 보내기’를 눌러 주세요.' : DRY ? '(시험 모드: 전송하지 않았어요)' : '응답이 저장됐어요. 이 창을 닫아도 돼요.'}</p>
     ${bad ? '<button class="btn" id="rs">다시 보내기</button>' : ''}
+    ${DRY ? '<button class="btn" id="again">처음부터 다시 해 보기</button>' : ''}
     <details style="margin-top:18px"><summary class="small">전송이 안 되면 이 결과 코드를 조원에게 보내 주세요</summary>
       <textarea id="cd" readonly style="font-size:11px;margin-top:8px">${code}</textarea></details>
   </div>`;
+  const ag = document.getElementById('again');
+  if (ag) ag.onclick = () => { try { localStorage.removeItem(LS); } catch (e) {} location.reload(); };
   const rs = document.getElementById('rs');
   if (rs) rs.onclick = async () => { rs.disabled = true; await flush(); rDone(); };
 }
