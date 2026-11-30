@@ -79,19 +79,16 @@ const SCN = {
   S1: { time: '14:00', label: '오후 2시(14:00)', min: 14 * 60 },
   S2: { time: '14:30', label: '오후 2시 30분(14:30)', min: 14 * 60 + 30 }
 };
-// 화면 A=기존 방식, B=도착 시각 지정(근거 없음), C=B + 근거
+// 화면 A=기존 방식, B=개선안(도착 시각 지정·권장 출발). 순서와 상황을 서로 바꿔 균형을 맞춘 2개 그룹
 const GROUPS = {
-  1: [['A', 'S1'], ['B', 'S2'], ['C', 'S2']],
-  2: [['A', 'S2'], ['B', 'S1'], ['C', 'S1']],
-  3: [['B', 'S1'], ['C', 'S1'], ['A', 'S2']],
-  4: [['B', 'S2'], ['C', 'S2'], ['A', 'S1']]
+  1: [['A', 'S1'], ['B', 'S2']],
+  2: [['B', 'S1'], ['A', 'S2']]
 };
 const ITEMS = [
   ['q_find', '출발 시각을 찾기 쉬웠다.'],
   ['q_calc', '출발 시각을 정하려면 시간을 직접 계산해야 했다.'],
   ['q_conf', '이 화면을 바탕으로 언제 출발할지 결정할 수 있다는 확신이 든다.'],
   ['q_recheck', '출발하기 전에 같은 조건의 경로를 다시 검색해 보고 싶다.'],
-  ['q_why', '이 화면을 보고, 왜 그 시각에 출발해야 하는지 이해할 수 있었다.'],
   ['q_calm', '이 화면을 보니 마음이 놓인다.'],
   ['q_trust', '이 화면은 믿음직한 인상을 준다.']
 ];
@@ -114,7 +111,7 @@ function buildSteps(g) {
   let shown = 0, lastScn = null;
   for (const [mode, scn] of GROUPS[g]) {
     shown++;
-    if (scn !== lastScn) steps.push({ t: 'brief', scn });
+    if (scn !== lastScn) steps.push({ t: 'brief', scn, mode });
     steps.push({ t: 'task', mode, scn, n: shown, again: scn === lastScn });
     steps.push({ t: 'rate', mode, scn, n: shown });
     lastScn = scn;
@@ -124,7 +121,7 @@ function buildSteps(g) {
 }
 function init() {
   if (!S) {
-    const g = [1, 2, 3, 4].includes(+qs.get('g')) ? +qs.get('g') : [1, 3][Math.floor(Math.random() * 2)];   // 본 수집은 2개 그룹(1: A 먼저, 3: B→C 먼저)만 배정
+    const g = [1, 2].includes(+qs.get('g')) ? +qs.get('g') : 1 + Math.floor(Math.random() * 2);   // 1: A 먼저, 2: B 먼저
     S = { pid: newPid(), group: g, i: 0, data: { screens: {}, profile: {}, final: {} }, sent: {}, startedAt: new Date().toISOString() };
     S.steps = buildSteps(g);
     save();
@@ -176,9 +173,9 @@ function render() {
 function rIntro() {
   $app.innerHTML = page(`
     <h1>길찾기 화면 평가</h1>
-    <p class="muted">홍익대학교 UX디자인 6조 · 약 12분</p>
+    <p class="muted">홍익대학교 UX디자인 6조 · 약 8분</p>
     <div class="card">
-      <p>약속 시각에 맞춰 <b>몇 시에 출발해야 할지</b> 정하는 일을, 지도 앱 화면 <b>세 가지</b>로 직접 해 보고 느낌을 답하는 평가예요.</p>
+      <p>약속 시각에 맞춰 <b>몇 시에 출발해야 할지</b> 정하는 일을, 지도 앱 화면 <b>두 가지</b>로 직접 해 보고 느낌을 답하는 평가예요.</p>
       <ul class="list">
         <li>앱 설치나 로그인은 필요 없어요. 이 페이지 안에서 처음부터 끝까지 진행돼요.</li>
         <li>정답이 있는 시험이 아니에요. 평소 하던 대로 해 주세요.</li>
@@ -205,10 +202,22 @@ function rProfile() {
   document.getElementById('next').onclick = () => go(1);
 }
 
+function howTo(mode) {
+  return mode === 'B'
+    ? `<div class="card" style="background:#eef4ff;border-color:#c9dbff"><p><b>이 앱의 새 기능 · 도착 시각 지정</b></p>
+      <ol class="list"><li>경로 목록 위의 <b>‘도착 시각 지정’</b>을 눌러요.</li>
+      <li>약속 시각(위 상황에 나온 시각)과 <b>‘처음 가는 곳’</b>을 골라요.</li>
+      <li>맨 위 경로에 나오는 <b>‘권장 출발’ 시각</b>이 나서야 하는 시각이에요. 그 시각을 확인하고 입력해요.</li></ol></div>`
+    : `<div class="card" style="background:#f6f7f9"><p><b>이 앱은 평소 쓰던 지도 앱과 같아요</b></p>
+      <ol class="list"><li>경로 목록에서 가는 방법을 살펴봐요.</li>
+      <li>출발 시각을 바꿔 가며 몇 시에 도착하는지 확인해요.</li>
+      <li>약속에 맞는 출발 시각을 직접 정해 입력해요.</li></ol></div>`;
+}
 function rBrief(s) {
   $app.innerHTML = page(`
     <h2>이제 앱을 직접 써 볼게요</h2>
     ${scnText(s.scn)}
+    ${howTo(s.mode)}
     <div class="card">
       <p><b>할 일</b></p>
       <ol class="list">
@@ -228,7 +237,7 @@ function rTask(s) {
   const hours = [12, 13, 14, 15], sel = S.data.screens['s' + n] && S.data.screens['s' + n]._draft || {};
   $app.innerHTML = `
   <div class="task">
-    <div class="top"><span class="t">화면 ${n}/3 · 토 ${SCN[s.scn].time} 광화문 약속 · 홍대입구역 출발</span><button id="rv">상황 다시 보기</button></div>
+    <div class="top"><span class="t">화면 ${n}/2 · 토 ${SCN[s.scn].time} 광화문 약속 · 홍대입구역 출발</span><button id="rv">상황 다시 보기</button></div>
     ${again ? `<div style="background:#eaf1ff;color:#1f4fb8;font-size:13px;padding:7px 12px">같은 상황에서 앱 화면이 <b>조금 바뀌었어요</b>. 이 화면을 써 보고 다시 한 번 정해 주세요.</div>` : ''}
     <div class="frame"><iframe id="fr" title="앱 화면" src="${CFG.PROTO}?study=1&mode=${s.mode}&n=${n}&p=${S.pid}"></iframe></div>
     <div class="ans">
@@ -267,7 +276,7 @@ function rRate(s) {
       <div class="scale" data-k="${k}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${rec.r[k] === v ? 'on' : ''}">${v}</button>`).join('')}</div>
       <div class="ends"><span>전혀 그렇지 않다</span><span>매우 그렇다</span></div></div>`).join('')}
     <p class="err" id="er" hidden>답하지 않은 문항이 있어요.</p>
-    <button class="btn" id="next">${s.n < 3 ? '다음 화면으로' : '마지막 질문으로'}</button>`);
+    <button class="btn" id="next">${s.n < 2 ? '다음 화면으로' : '마지막 질문으로'}</button>`);
   document.querySelectorAll('.scale').forEach(sc => sc.querySelectorAll('button').forEach(b => b.onclick = () => {
     rec.r[sc.dataset.k] = +b.dataset.v; save();
     sc.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
@@ -288,9 +297,9 @@ function rFinal() {
   $app.innerHTML = page(`
     <h2>마지막으로 비교해 주세요</h2>
     <div class="card">
-      <p style="font-weight:600">실제 약속 시각에 맞춰 출발해야 한다면, 세 화면 중 어느 화면을 쓰고 싶으세요?</p>
-      <div class="chips" id="pick">${[1, 2, 3].map(n => `<button class="chip ${f.pick === n ? 'on' : ''}" data-n="${n}">화면 ${n}</button>`).join('')}</div>
-      <p class="small" style="margin:8px 0 0">화면 1·2·3은 위에서 쓴 순서예요.</p>
+      <p style="font-weight:600">실제 약속 시각에 맞춰 출발해야 한다면, 두 화면 중 어느 화면을 쓰고 싶으세요?</p>
+      <div class="chips" id="pick">${[1, 2].map(n => `<button class="chip ${f.pick === n ? 'on' : ''}" data-n="${n}">화면 ${n}</button>`).join('')}</div>
+      <p class="small" style="margin:8px 0 0">화면 1·2는 위에서 쓴 순서예요.</p>
     </div>
     <div class="card">
       <p style="font-weight:600">그 화면을 고른 이유와, 더 좋아졌으면 하는 점을 적어 주세요.</p>

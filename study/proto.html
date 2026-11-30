@@ -521,9 +521,14 @@ details ul{margin:0;padding-left:18px}
 @media (prefers-reduced-motion:reduce){.bn{animation:none}.tapfx{animation:none}.meter i{transition:none}}
 </style>
 
-<script>var STUDY=(function(){var p=new URLSearchParams(location.search);return p.get('study')?{mode:(p.get('mode')||'C').toUpperCase()}:null})();if(STUDY)document.documentElement.classList.add('study');</script>
+<script>var STUDY=(function(){var p=new URLSearchParams(location.search);return p.get('study')?{mode:(p.get('mode')||'C').toUpperCase()}:null})();if(STUDY){document.documentElement.classList.add('study');if(STUDY.mode==='B')document.documentElement.classList.add('hintB');}</script>
 <style>
 html.study body{padding:0!important;margin:0!important;background:var(--app)!important}
+html.study.hintB .toggle2 button[data-act="mode-arrive"]:not(.on){animation:shp 1.4s ease-in-out infinite}
+@keyframes shp{0%,100%{box-shadow:0 0 0 0 rgba(30,100,255,.45)}50%{box-shadow:0 0 0 6px rgba(30,100,255,0)}}
+.sh{margin:8px 12px 0;padding:9px 12px;border-radius:10px;background:#eaf1ff;color:#1f4fb8;font-size:13px;line-height:1.45}
+.sh.ok{background:#eef7f0;color:#1d6b3a}
+.sh .nw{display:inline-block;background:#1e64ff;color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px;margin-right:4px;vertical-align:1px}
 html.study header.top,html.study .console,html.study #capbar,html.study #demoCap{display:none!important}
 html.study .stage{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
 html.study .phone-col{position:static!important;display:block!important;padding:0!important;margin:0!important}
@@ -1137,7 +1142,7 @@ function timebarHTML_old() {
   const arr = S.q.type === 'arrive';
   return `<div class="timebar"><div class="toggle2" role="group" aria-label="출발 기준">
       <button class="${arr ? '' : 'on'}" data-act="mode-now">지금 출발</button>
-      <button class="${arr ? 'on arr' : ''}" data-act="mode-arrive">도착 시각 지정</button></div>
+      <button class="${arr ? 'on arr' : ''}" data-act="mode-arrive">도착 시각 지정</button></div>${studyHint(arr)}
     ${arr ? `<div class="goalline">${ICON.clock}<b class="num">${dayShort()} ${fmt(S.q.time)} 도착</b><span class="k">· ${KINDS[S.q.kind].label}, ${KINDS[S.q.kind].min}분 일찍</span><button class="linkbtn" data-act="open-sheet" data-s="arr">변경</button></div>` : ''}</div>`;
 }
 
@@ -1381,7 +1386,7 @@ function nvTimebar() {
   const arr = S.q.type === 'arrive';
   return `<div class="nv-arr"><div class="toggle2" role="group" aria-label="출발 기준">
       <button class="${arr ? '' : 'on'}" data-act="mode-now">지금 출발</button>
-      <button class="${arr ? 'on arr' : ''}" data-act="mode-arrive">도착 시각 지정</button></div>
+      <button class="${arr ? 'on arr' : ''}" data-act="mode-arrive">도착 시각 지정</button></div>${studyHint(arr)}
     ${arr ? `<div class="goalline" style="margin-top:8px">${ICON.clock}<b class="num">${dayShort()} ${fmt(S.q.time)} 도착</b><span class="k">· ${KINDS[S.q.kind].label}, ${KINDS[S.q.kind].min}분 일찍</span><button class="linkbtn" data-act="open-sheet" data-s="arr">변경</button></div>` : ''}</div>`;
 }
 function nvBar(sim) {
@@ -1980,6 +1985,13 @@ async function runDemo() {
   renderConsole();
 }
 
+// ---------- 연구용 안내(개선안만) ----------
+function studyHint(arr) {
+  if (!(STUDY && STUDY.mode === 'B')) return '';
+  return arr
+    ? `<div class="sh ok">맨 위 경로의 <b>권장 출발</b> 시각이 나서야 하는 시각이에요. 경로를 눌러 자세히 볼 수도 있어요.</div>`
+    : `<div class="sh"><span class="nw">NEW</span> 약속 시각을 정하면 <b>몇 시에 나서야 하는지</b> 알려 줘요. <b>‘도착 시각 지정’</b>을 눌러 보세요.</div>`;
+}
 // ---------- 시작 ----------
 renderTT();
 if (STUDY) {
