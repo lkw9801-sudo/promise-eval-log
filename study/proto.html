@@ -530,6 +530,8 @@ html.study.hintB .toggle2 button[data-act="mode-arrive"]:not(.on){animation:shp 
 .sh.ok{background:#eef7f0;color:#1d6b3a}
 .sh .nw{display:inline-block;background:#1e64ff;color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px;margin-right:4px;vertical-align:1px}
 html.study{--f-num:var(--f-app)}
+html.study .view.lv{display:block;overflow-y:auto;scrollbar-width:thin}
+html.study .view.lv .list{overflow:visible;flex:none}
 html.study .src{display:none!important}   /* ‘예시’ 배지 숨김 */
 html.study .tp .val{font-weight:900;letter-spacing:-.02em}
 html.study header.top,html.study .console,html.study #capbar,html.study #demoCap{display:none!important}
@@ -1101,15 +1103,17 @@ const ICON = {
 const statusBar = () => `<div class="sbar"><span class="num" data-live="clock"></span><div class="notch"></div><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".5"/></svg></span></div>`;
 
 function render() {
-  let html = statusBar() + '<div class="view">';
+  const lv = STUDY && S.screen === 'list';   // 연구용: 목록 화면은 위쪽 검색창·탭까지 함께 스크롤
+  let html = statusBar() + '<div class="view' + (lv ? ' lv' : '') + '">';
   if (S.screen === 'home') html += homeHTML();
   else if (S.screen === 'list') html += listHTML();
   else html += detailHTML();
   html += '</div>' + overlayHTML();
-  const keep = $screen.querySelector('.list, .dsheet');
+  const SEL = lv ? '.view' : '.list, .dsheet';
+  const keep = $screen.querySelector(SEL);
   const top = keep ? keep.scrollTop : 0, kind = keep ? keep.className : '';
   $screen.innerHTML = html;
-  const again = $screen.querySelector('.list, .dsheet');
+  const again = $screen.querySelector(SEL);
   if (again && again.className === kind) again.scrollTop = top;
   renderLive(true);
   renderConsole();
