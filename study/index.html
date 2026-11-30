@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>길찾기 화면 평가 (홍익대 UX디자인 6조)</title>
+<style>
+:root{--ink:#16181d;--ink2:#555c68;--ink3:#8a919c;--line:#e3e6eb;--bg:#f5f6f8;--card:#fff;--act:#1f6bff;--actsoft:#eaf1ff;--ok:#0f8a47;--bad:#d42a31}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+#app{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2);position:sticky;top:0;z-index:5}
+.bar .pg{flex:1;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .pg i{display:block;height:100%;background:var(--act);transition:width .25s}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:23px;line-height:1.35;margin:6px 0 10px}
+h2{font-size:19px;margin:0 0 8px}
+p{margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.muted{color:var(--ink2);font-size:14px}
+.small{font-size:13px;color:var(--ink3)}
+.btn{appearance:none;border:0;background:var(--act);color:#fff;font:600 16px/1 inherit;font-family:inherit;padding:15px 18px;border-radius:12px;width:100%;cursor:pointer}
+.btn:disabled{background:#c5cad3;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--act);border:1px solid var(--act)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:500 15px inherit;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--actsoft);border-color:var(--act);color:var(--act);font-weight:600}
+.scn{background:#fffbea;border:1px solid #f0dc8a;border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.scn b{font-weight:700}
+.list{margin:0 0 12px;padding-left:20px}
+.list li{margin:3px 0}
+/* 과업 화면 */
+.task{position:fixed;inset:0;display:flex;flex-direction:column;background:#fff}
+.task .top{padding:8px 12px;border-bottom:1px solid var(--line);background:#fff;font-size:13px;display:flex;gap:8px;align-items:center}
+.task .top .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.task .top button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:600 13px inherit;font-family:inherit;color:var(--act)}
+.task .frame{flex:1;min-height:0;display:flex;justify-content:center;background:#e9ebef}
+.task iframe{width:100%;max-width:440px;height:100%;border:0;background:#fff}
+.task .ans{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
+.task .ans .row{display:flex;gap:8px;align-items:center;justify-content:center;max-width:440px;width:100%;margin:0 auto}
+.task .ans label{font-size:13px;color:var(--ink2);white-space:nowrap}
+.task select{font:600 18px inherit;font-family:inherit;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.task .ans .btn{max-width:440px;margin:0 auto;padding:13px}
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.modal .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+/* 문항 */
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:0 0 12px}
+.q.miss{border-color:var(--bad)}
+.q .tx{font-weight:600;margin:0 0 10px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 0;font:600 16px inherit;font-family:inherit;cursor:pointer}
+.scale button.on{background:var(--act);border-color:var(--act);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px}
+textarea,input[type=text],input[type=number],select.f{width:100%;font:16px inherit;font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff}
+textarea{min-height:92px;resize:vertical}
+.pid{font:700 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;background:var(--actsoft);padding:8px 14px;border-radius:10px;display:inline-block}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// ===== 설정 =====
+const CFG = {
+  FORM_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSdzoMCCINA023nSr-skIA0CjMxHGed63h2eNOq5r4qwq2lLOg/formResponse',
+  ENTRY: 'entry.650997394',
+  PROTO: 'proto.html',
+  VERSION: 'runner-1'
+};
+const qs = new URLSearchParams(location.search);
+const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
+const TEST = qs.get('test') === '1';          // 시험용: ID 앞에 T, 전송 시 test 표시
+
+// ===== 시나리오·화면·문항 =====
+const SCN = {
+  S1: { time: '14:00', label: '오후 2시(14:00)', min: 14 * 60 },
+  S2: { time: '14:30', label: '오후 2시 30분(14:30)', min: 14 * 60 + 30 }
+};
+// 화면 A=기존 방식, B=도착 시각 지정(근거 없음), C=B + 근거
+const GROUPS = {
+  1: [['A', 'S1'], ['B', 'S2'], ['C', 'S2']],
+  2: [['A', 'S2'], ['B', 'S1'], ['C', 'S1']],
+  3: [['B', 'S1'], ['C', 'S1'], ['A', 'S2']],
+  4: [['B', 'S2'], ['C', 'S2'], ['A', 'S1']]
+};
+const ITEMS = [
+  ['q_find', '출발 시각을 찾기 쉬웠다.'],
+  ['q_calc', '출발 시각을 정하려면 시간을 직접 계산해야 했다.'],
+  ['q_conf', '이 화면을 바탕으로 언제 출발할지 결정할 수 있다는 확신이 든다.'],
+  ['q_recheck', '출발하기 전에 같은 조건의 경로를 다시 검색해 보고 싶다.'],
+  ['q_why', '이 화면을 보고, 왜 그 시각에 출발해야 하는지 이해할 수 있었다.'],
+  ['q_calm', '이 화면을 보니 마음이 놓인다.'],
+  ['q_trust', '이 화면은 믿음직한 인상을 준다.']
+];
+const APPS = ['네이버지도', '카카오맵', '구글 지도', '티맵', '기타'];
+
+// ===== 상태 =====
+const LS = 'ps_state_v1';
+let S = null;
+try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { S = null; }
+if (qs.get('reset') === '1') { S = null; }
+
+function newPid() {
+  const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = TEST ? 'T' : 'P';
+  const a = new Uint32Array(5); crypto.getRandomValues(a);
+  for (const x of a) s += c[x % c.length];
+  return s;
+}
+function buildSteps(g) {
+  const steps = [{ t: 'intro' }, { t: 'profile' }];
+  let shown = 0, lastScn = null;
+  for (const [mode, scn] of GROUPS[g]) {
+    shown++;
+    if (scn !== lastScn) steps.push({ t: 'brief', scn });
+    steps.push({ t: 'task', mode, scn, n: shown, again: scn === lastScn });
+    steps.push({ t: 'rate', mode, scn, n: shown });
+    lastScn = scn;
+  }
+  steps.push({ t: 'final' }, { t: 'done' });
+  return steps;
+}
+function init() {
+  if (!S) {
+    const g = [1, 2, 3, 4].includes(+qs.get('g')) ? +qs.get('g') : 1 + Math.floor(Math.random() * 4);
+    S = { pid: newPid(), group: g, i: 0, data: { screens: {}, profile: {}, final: {} }, sent: {}, startedAt: new Date().toISOString() };
+    S.steps = buildSteps(g);
+    save();
+  }
+}
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+const cur = () => S.steps[S.i];
+function go(d) { S.i = Math.max(0, Math.min(S.steps.length - 1, S.i + d)); save(); render(); window.scrollTo(0, 0); }
+
+// ===== 전송(구글폼) =====
+async function send(stage, data) {
+  const payload = { v: CFG.VERSION, pid: S.pid, group: S.group, stage, t: new Date().toISOString(), test: TEST || undefined,
+    ua: navigator.userAgent.slice(0, 110), vw: innerWidth, vh: innerHeight, order: GROUPS[S.group].map(x => x.join('/')), data };
+  const body = new FormData(); body.append(CFG.ENTRY, JSON.stringify(payload));
+  if (DRY || false) { S.sent[stage] = 'dry'; save(); return 'dry'; }
+  try { await fetch(CFG.FORM_URL, { method: 'POST', mode: 'no-cors', body }); S.sent[stage] = 'ok'; }
+  catch (e) { S.sent[stage] = 'fail'; }
+  save(); return S.sent[stage];
+}
+async function flush() {
+  // 실패한 전송 다시 보내기
+  const pend = Object.keys(S.sent).filter(k => S.sent[k] === 'fail');
+  for (const k of pend) await send(k, k === 'final' ? { profile: S.data.profile, final: S.data.final } : k === 'start' ? { group: S.group } : S.data.screens[k]);
+}
+
+// ===== 화면 =====
+const $app = document.getElementById('app');
+function el(h) { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; }
+function bar() {
+  const total = S.steps.length - 1;
+  return `<div class="bar"><span>${Math.min(S.i + 1, total)} / ${total}</span><div class="pg"><i style="width:${Math.round(S.i / total * 100)}%"></i></div></div>`;
+}
+function page(inner) { return bar() + `<div class="wrap">${inner}</div>`; }
+function scnText(scn) {
+  return `<div class="scn"><b>상황</b><br>토요일 <b>${SCN[scn].label}</b>에 <b>경복궁 광화문(정문)</b>에서 약속이 있어요. 지금은 낮 12시 50분이고 <b>홍대입구역</b>에 있어요. 처음 가 보는 곳이라 <b>약속보다 15분 일찍</b> 도착하고 싶어요.</div>`;
+}
+
+function render() {
+  const s = cur();
+  if (s.t === 'intro') return rIntro();
+  if (s.t === 'profile') return rProfile();
+  if (s.t === 'brief') return rBrief(s);
+  if (s.t === 'task') return rTask(s);
+  if (s.t === 'rate') return rRate(s);
+  if (s.t === 'final') return rFinal();
+  if (s.t === 'done') return rDone();
+}
+
+function rIntro() {
+  $app.innerHTML = page(`
+    <h1>길찾기 화면 평가</h1>
+    <p class="muted">홍익대학교 UX디자인 6조 · 약 12분</p>
+    <div class="card">
+      <p>약속 시각에 맞춰 <b>몇 시에 출발해야 할지</b> 정하는 일을, 지도 앱 화면 <b>세 가지</b>로 직접 해 보고 느낌을 답하는 평가예요.</p>
+      <ul class="list">
+        <li>앱 설치나 로그인은 필요 없어요. 이 페이지 안에서 처음부터 끝까지 진행돼요.</li>
+        <li>정답이 있는 시험이 아니에요. 평소 하던 대로 해 주세요.</li>
+        <li>화면에 나오는 지하철·버스 정보는 예시 데이터예요.</li>
+        <li>이름·연락처는 받지 않고, 응답은 무작위 ID로만 저장돼요. 연구 목적으로만 쓰입니다.</li>
+        <li>휴대폰으로 하면 가장 자연스러워요. 도중에 닫아도 같은 기기에서 이어서 할 수 있어요.</li>
+      </ul>
+    </div>
+    <button class="btn" id="go">시작하기</button>
+    <p class="small" style="margin-top:12px">참여하면 위 내용에 동의한 것으로 봅니다.</p>`);
+  document.getElementById('go').onclick = async () => { send('start', { group: S.group }); go(1); };
+}
+
+function rProfile() {
+  const pr = S.data.profile;
+  $app.innerHTML = page(`
+    <h2>먼저 한 가지만 알려 주세요</h2>
+    <div class="card">
+      <p style="font-weight:600">평소 길찾기에 가장 자주 쓰는 앱은?</p>
+      <div class="chips" id="apps">${APPS.map(a => `<button class="chip ${pr.app === a ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
+    </div>
+    <button class="btn" id="next" ${pr.app ? '' : 'disabled'}>다음</button>`);
+  document.querySelectorAll('#apps .chip').forEach(b => b.onclick = () => { pr.app = b.dataset.a; save(); rProfile(); });
+  document.getElementById('next').onclick = () => go(1);
+}
+
+function rBrief(s) {
+  $app.innerHTML = page(`
+    <h2>이제 앱을 직접 써 볼게요</h2>
+    ${scnText(s.scn)}
+    <div class="card">
+      <p><b>할 일</b></p>
+      <ol class="list">
+        <li>대중교통으로 가려고 해요. 앱을 <b>직접 눌러 보면서</b> 가는 방법을 찾아 보세요.</li>
+        <li><b>몇 시에 홍대입구역을 나서야 하는지</b> 정해서, 화면 아래에 입력하고 ‘정했어요’를 눌러 주세요.</li>
+      </ol>
+      <p class="muted" style="margin:0">앱 화면 안의 버튼은 모두 눌러 봐도 돼요. 상황은 ‘상황 다시 보기’ 버튼으로 언제든 볼 수 있어요.</p>
+    </div>
+    <button class="btn" id="go">앱 열기</button>`);
+  document.getElementById('go').onclick = () => go(1);
+}
+
+let taskT0 = 0;
+function rTask(s) {
+  const n = s.n;
+  const again = s.again;
+  const hours = [12, 13, 14, 15], sel = S.data.screens['s' + n] && S.data.screens['s' + n]._draft || {};
+  $app.innerHTML = `
+  <div class="task">
+    <div class="top"><span class="t">화면 ${n}/3 · 토 ${SCN[s.scn].time} 광화문 약속 · 홍대입구역 출발</span><button id="rv">상황 다시 보기</button></div>
+    ${again ? `<div style="background:#eaf1ff;color:#1f4fb8;font-size:13px;padding:7px 12px">같은 상황에서 앱 화면이 <b>조금 바뀌었어요</b>. 이 화면을 써 보고 다시 한 번 정해 주세요.</div>` : ''}
+    <div class="frame"><iframe id="fr" title="앱 화면" src="${CFG.PROTO}?study=1&mode=${s.mode}&n=${n}&p=${S.pid}"></iframe></div>
+    <div class="ans">
+      <div class="row"><label>정한 출발 시각</label>
+        <select id="hh"><option value="">시</option>${hours.map(h => `<option value="${h}">${h}시</option>`).join('')}</select>
+        <select id="mm"><option value="">분</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, '0')}분</option>`).join('')}</select>
+      </div>
+      <button class="btn" id="ok" disabled>이 시각으로 정했어요</button>
+    </div>
+  </div>`;
+  taskT0 = performance.now();
+  const hh = document.getElementById('hh'), mm = document.getElementById('mm'), ok = document.getElementById('ok');
+  const chk = () => { ok.disabled = !(hh.value !== '' && mm.value !== ''); };
+  hh.onchange = mm.onchange = chk;
+  document.getElementById('rv').onclick = () => {
+    const m = el(`<div class="modal"><div class="sheet"><h2>상황</h2>${scnText(s.scn)}<button class="btn" id="cl">닫기</button></div></div>`);
+    document.body.appendChild(m); m.querySelector('#cl').onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
+  };
+  ok.onclick = async () => {
+    const ms = Math.round(performance.now() - taskT0);
+    let snap = null;
+    try { snap = document.getElementById('fr').contentWindow.studySnapshot(); } catch (e) { snap = { error: String(e).slice(0, 80) }; }
+    const ans = (+hh.value) * 60 + (+mm.value);
+    S.data.screens['s' + n] = { n, mode: s.mode, scn: s.scn, ansMin: ans, ans: `${hh.value}:${String(mm.value).padStart(2, '0')}`, runnerMs: ms, app: snap };
+    save(); go(1);
+  };
+}
+
+function rRate(s) {
+  const key = 's' + s.n, rec = S.data.screens[key] || (S.data.screens[key] = { n: s.n, mode: s.mode, scn: s.scn });
+  rec.r = rec.r || {};
+  $app.innerHTML = page(`
+    <h2>방금 쓴 화면 ${s.n}에 대해 답해 주세요</h2>
+    <p class="muted">방금 직접 써 본 화면을 기준으로, 각 문장에 얼마나 동의하는지 골라 주세요.</p>
+    ${ITEMS.map(([k, t]) => `<div class="q" id="q_${k}"><p class="tx">${t}</p>
+      <div class="scale" data-k="${k}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${rec.r[k] === v ? 'on' : ''}">${v}</button>`).join('')}</div>
+      <div class="ends"><span>전혀 그렇지 않다</span><span>매우 그렇다</span></div></div>`).join('')}
+    <p class="err" id="er" hidden>답하지 않은 문항이 있어요.</p>
+    <button class="btn" id="next">${s.n < 3 ? '다음 화면으로' : '마지막 질문으로'}</button>`);
+  document.querySelectorAll('.scale').forEach(sc => sc.querySelectorAll('button').forEach(b => b.onclick = () => {
+    rec.r[sc.dataset.k] = +b.dataset.v; save();
+    sc.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('q_' + sc.dataset.k).classList.remove('miss');
+  }));
+  document.getElementById('next').onclick = async () => {
+    const miss = ITEMS.filter(([k]) => !rec.r[k]);
+    ITEMS.forEach(([k]) => document.getElementById('q_' + k).classList.toggle('miss', !rec.r[k]));
+    document.getElementById('er').hidden = !miss.length;
+    if (miss.length) { document.getElementById('q_' + miss[0][0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    send(key, rec); go(1);
+  };
+}
+
+function rFinal() {
+  const f = S.data.final;
+  const order = GROUPS[S.group];
+  $app.innerHTML = page(`
+    <h2>마지막으로 비교해 주세요</h2>
+    <div class="card">
+      <p style="font-weight:600">실제 약속 시각에 맞춰 출발해야 한다면, 세 화면 중 어느 화면을 쓰고 싶으세요?</p>
+      <div class="chips" id="pick">${[1, 2, 3].map(n => `<button class="chip ${f.pick === n ? 'on' : ''}" data-n="${n}">화면 ${n}</button>`).join('')}</div>
+      <p class="small" style="margin:8px 0 0">화면 1·2·3은 위에서 쓴 순서예요.</p>
+    </div>
+    <div class="card">
+      <p style="font-weight:600">그 화면을 고른 이유와, 더 좋아졌으면 하는 점을 적어 주세요.</p>
+      <textarea id="why" placeholder="자유롭게 적어 주세요">${f.why || ''}</textarea>
+    </div>
+    <div class="card">
+      <p style="font-weight:600">안내된 출발 시각에 맞춰 출발했는데 예상 도착보다 늦어진다면, 최대 몇 분까지 괜찮으세요?</p>
+      <input type="number" inputmode="numeric" min="0" max="60" id="tol" placeholder="분 (예: 5, 0은 늦으면 안 됨)" value="${f.tol ?? ''}">
+      <label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="tolx" ${f.tolx ? 'checked' : ''}> 판단하기 어려워요</label>
+    </div>
+    <div class="card">
+      <p style="font-weight:600">그 범위 안에 도착할 확률이 최소 어느 정도여야 이 서비스를 믿고 쓰시겠어요?</p>
+      <div class="chips" id="prob">${['70%', '80%', '90%', '95%', '99% 이상', '판단하기 어려워요'].map(v => `<button class="chip ${f.prob === v ? 'on' : ''}" data-v="${v}">${v}</button>`).join('')}</div>
+    </div>
+    <div class="card">
+      <p style="font-weight:600">직접 대화로 15분쯤 더 이야기해 주실 수 있나요? (화면 공유, 선택)</p>
+      <div class="chips" id="iv">${[['예', 'yes'], ['아니요', 'no']].map(([t, v]) => `<button class="chip ${f.iv === v ? 'on' : ''}" data-v="${v}">${t}</button>`).join('')}</div>
+    </div>
+    <p class="err" id="er" hidden>선택한 화면과 인터뷰 여부는 꼭 답해 주세요.</p>
+    <button class="btn" id="fin">제출하기</button>`);
+  const rd = () => { f.why = document.getElementById('why').value.trim(); const t = document.getElementById('tol').value; f.tol = t === '' ? null : +t; f.tolx = document.getElementById('tolx').checked; save(); };
+  document.querySelectorAll('#pick .chip').forEach(b => b.onclick = () => { rd(); f.pick = +b.dataset.n; save(); rFinal(); });
+  document.querySelectorAll('#prob .chip').forEach(b => b.onclick = () => { rd(); f.prob = b.dataset.v; save(); rFinal(); });
+  document.querySelectorAll('#iv .chip').forEach(b => b.onclick = () => { rd(); f.iv = b.dataset.v; save(); rFinal(); });
+  document.getElementById('fin').onclick = async () => {
+    rd();
+    if (!f.pick || !f.iv) { document.getElementById('er').hidden = false; return; }
+    f.pickMode = order[f.pick - 1][0];
+    await send('final', { profile: S.data.profile, final: f });
+    go(1);
+  };
+}
+
+function rDone() {
+  const f = S.data.final;
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify({ pid: S.pid, group: S.group, data: S.data }))));
+  const st = Object.values(S.sent);
+  const bad = st.includes('fail');
+  $app.innerHTML = `<div class="bar"><span>완료</span><div class="pg"><i style="width:100%"></i></div></div><div class="wrap">
+    <h1>참여해 주셔서 고맙습니다</h1>
+    <div class="card"><p>내 참여 ID</p><span class="pid">${S.pid}</span>
+      ${f.iv === 'yes' ? `<p style="margin-top:12px">인터뷰에 응해 주신다면, 이 <b>ID</b>만 조원에게 알려 주세요. 연락처는 이 페이지에 적지 않아도 돼요.</p>` : ''}
+    </div>
+    <p class="muted" id="status">${bad ? '일부 응답이 아직 전송되지 않았어요. 인터넷에 연결된 상태에서 아래 ‘다시 보내기’를 눌러 주세요.' : DRY ? '(시험 모드: 전송하지 않았어요)' : '응답이 저장됐어요. 이 창을 닫아도 돼요.'}</p>
+    ${bad ? '<button class="btn" id="rs">다시 보내기</button>' : ''}
+    <details style="margin-top:18px"><summary class="small">전송이 안 되면 이 결과 코드를 조원에게 보내 주세요</summary>
+      <textarea id="cd" readonly style="font-size:11px;margin-top:8px">${code}</textarea></details>
+  </div>`;
+  const rs = document.getElementById('rs');
+  if (rs) rs.onclick = async () => { rs.disabled = true; await flush(); rDone(); };
+}
+
+init();
+render();
+</script>
+</body>
+</html>
