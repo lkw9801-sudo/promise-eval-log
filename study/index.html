@@ -69,7 +69,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261130k'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261130l'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -111,7 +111,7 @@ function newPid() {
   return s;
 }
 function buildSteps(g) {
-  const steps = [{ t: 'intro' }, { t: 'profile' }];
+  const steps = [{ t: 'intro' }];
   let shown = 0, lastScn = null;
   for (const [mode, scn] of GROUPS[g]) {
     shown++;
